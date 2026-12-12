@@ -11,6 +11,10 @@ const GIVE_UP_AFTER_MS = 3000;
 export const init: ClientInit = () => {
 	if (!PerformanceObserver.supportedEntryTypes.includes('paint')) return;
 
+	// The 404 page arrives as an empty shell that the app has to fill in. With nothing to
+	// paint, waiting for a paint there would be the app waiting for itself.
+	if (!document.getElementById('main')) return;
+
 	return new Promise<void>((resolve) => {
 		const timer = setTimeout(resolve, GIVE_UP_AFTER_MS);
 
