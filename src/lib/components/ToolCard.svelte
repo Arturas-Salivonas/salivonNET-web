@@ -1,34 +1,22 @@
-<script module lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
-
-	// Touch screens cannot hover, so there a card plays while it is on screen instead.
-	const touchOnly = new MediaQuery('hover: none');
-</script>
-
 <script lang="ts">
-	import { inView } from '#lib/attachments/in-view.ts';
 	import type { Tool } from '#lib/content/tools.ts';
 
 	interface Props {
 		tool: Tool;
-		hidden?: boolean;
+		/** Plays the sketch. */
+		live?: boolean;
+		/** Set when the card has just been switched to, so its contents fade in. */
+		fresh?: boolean;
 	}
 
-	let { tool, hidden = false }: Props = $props();
-
-	let live = $state(false);
+	let { tool, live = false, fresh = false }: Props = $props();
 </script>
 
 <!--
-	A tool, presented as a product: the animated sketch on one side, and on the other what it
-	is, what the business gets and who else it suits.
+	A tool, presented as a product: the animated sketch on top, and under it what it is, what
+	the business gets and who else it suits.
 -->
-<article
-	class="tool cut cut-piece sketch-host"
-	class:is-live={live}
-	{hidden}
-	{@attach touchOnly.current && inView((visible) => (live = visible), { threshold: 0.5 })}
->
+<article class="tool cut cut-piece sketch-host" class:is-live={live} class:is-fresh={fresh}>
 	<div class="visual" aria-hidden="true">
 		<div class="sketch stage"><tool.sketch /></div>
 	</div>
@@ -49,28 +37,30 @@
 </article>
 
 <style>
-	/* Wide screens: the sketch panel on the left, the words on the right. */
+	/* The card answers to its own width, not the screen's: see the container query below. */
 	.tool {
+		--cut: 16px;
 		display: grid;
-		grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
-		gap: clamp(24px, 3vw, 40px);
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
 		padding: 12px;
 		color: var(--panel-text);
+		container-type: inline-size;
 	}
 
-	/*
-	 * The panel runs the full height of the card. The sketch keeps its own 16:9 shape and
-	 * sits in the middle of it, so a long description never stretches the drawing.
-	 */
+	/* The sketch keeps its own 16:9 shape and sits in the middle of a full-width band. */
 	.visual {
 		display: grid;
 		align-items: center;
+		justify-items: center;
+		padding: 18px;
 		border-radius: 3px;
 		background: var(--panel-stage);
 	}
 
 	.stage {
 		width: 100%;
+		max-width: 460px;
 		aspect-ratio: 16 / 9;
 	}
 
@@ -78,7 +68,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		padding: clamp(14px, 2vw, 24px) clamp(16px, 2.6vw, 32px) clamp(14px, 2vw, 20px) 0;
+		padding: 20px 14px 12px;
 	}
 
 	.result {
@@ -133,7 +123,7 @@
 		font-weight: 700;
 	}
 
-	/* Pinned to the bottom, so it lines up with the foot of the sketch panel. */
+	/* Pinned to the bottom, so it sits in the same place whichever tool is open. */
 	.fit {
 		margin-top: auto;
 		padding-top: 14px;
@@ -154,28 +144,58 @@
 		text-transform: uppercase;
 	}
 
-	/* Tablets: the sketch moves above the words, kept to a sensible size in a full-width band. */
-	@media (max-width: 900px) {
-		.tool {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-		}
-
-		.visual {
-			justify-items: center;
-		}
-
-		.stage {
-			max-width: 440px;
-		}
-
+	/* A wide card puts the three points beside the pitch, which keeps it short. */
+	@container (min-width: 600px) {
 		.body {
-			padding: 18px 10px 8px;
+			display: grid;
+			grid-template-rows: auto auto auto minmax(0, 1fr);
+			grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+			gap: 6px clamp(20px, 4cqw, 40px);
+			padding: 22px 20px 16px;
+		}
+
+		.points {
+			grid-row: 1 / -1;
+			grid-column: 2;
+			align-content: start;
+			margin-block: 2px 0;
+		}
+
+		.fit {
+			align-self: end;
+			margin-top: 12px;
 		}
 	}
 
-	/* Phones: the sketch fills the width of the card. */
-	@media (max-width: 560px) {
+	/* Switching tools: the card stays put, its contents fade in and the corner piece lands. */
+	@media (prefers-reduced-motion: no-preference) {
+		.is-fresh > * {
+			animation: appear 0.26s ease both;
+		}
+
+		.is-fresh::after {
+			animation: land 0.5s var(--ease-snap) 0.1s both;
+		}
+	}
+
+	@keyframes appear {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes land {
+		from {
+			transform: translate(9px, 9px);
+		}
+	}
+
+	/* Phones: the sketch fills the card, and the row that opened it already carries the name. */
+	@media (max-width: 760px) {
+		.visual {
+			padding: 0;
+		}
+
 		.stage {
 			max-width: none;
 		}
@@ -184,6 +204,12 @@
 			padding: 14px 6px 8px;
 		}
 
+		h3 {
+			display: none;
+		}
+	}
+
+	@media (max-width: 560px) {
 		.pitch,
 		.points li,
 		.fit {

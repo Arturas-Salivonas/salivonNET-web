@@ -40,8 +40,14 @@ export const site = {
 	]
 } as const;
 
-/** Header links. Root-relative, so they also work from the 404 page. */
-export const navLinks = [
-	{ label: 'Tools', href: '/#tools' },
-	{ label: 'Websites', href: '/#sites' }
+/**
+ * The sections of the home page, in reading order. The contents rail lists all of them; the
+ * top bar on smaller screens has room for the middle ones only.
+ */
+export const sections = [
+	{ id: 'top', label: 'Start' },
+	{ id: 'tools', label: 'Tools' },
+	{ id: 'stack', label: 'Stack' },
+	{ id: 'sites', label: 'Websites' },
+	{ id: 'contact', label: 'Contact' }
 ] as const;

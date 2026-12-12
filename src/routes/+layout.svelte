@@ -7,11 +7,19 @@
 	import displayFont from '@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2?url';
 	import textFont from '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2?url';
 
+	import { onMount } from 'svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
+	import SiteRail from '#lib/components/SiteRail.svelte';
+	import { sections } from '#lib/content/site.ts';
+	import { ScrollSpy } from '#lib/scroll-spy.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// One reading of the scroll position, shared by the rail and the top bar.
+	const spy = new ScrollSpy(sections.map((section) => section.id));
+	onMount(() => spy.watch());
 </script>
 
 <svelte:head>
@@ -22,16 +30,20 @@
 
 <a class="skip" href="#main">Skip to content</a>
 
-<SiteHeader />
+<!-- Wide screens show the rail, narrower ones the header. Never both. -->
+<SiteRail {spy} />
+<SiteHeader {spy} />
 
-<main id="main">
-	{@render children()}
-</main>
+<div class="page">
+	<main id="main">
+		{@render children()}
+	</main>
 
-<SiteFooter />
+	<SiteFooter />
+</div>
 
 <style>
-	/* First stop for keyboard users: jump past the header. */
+	/* First stop for keyboard users: jump past the navigation. */
 	.skip {
 		position: absolute;
 		left: 16px;
@@ -45,5 +57,10 @@
 
 	.skip:focus {
 		top: 12px;
+	}
+
+	/* Makes room for the rail, which is zero wide until the screen is wide enough for it. */
+	.page {
+		margin-left: var(--rail-width);
 	}
 </style>

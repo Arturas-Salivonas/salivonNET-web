@@ -40,11 +40,31 @@
 	--font-display: 'Red Hat Display Variable', 'Segoe UI', system-ui, sans-serif;
 	--font-body: 'Red Hat Text Variable', 'Segoe UI', system-ui, sans-serif;
 
+	/* A skill tile before the fix (see the hero): the lights are off. */
+	--before-fill: #141b26;
+	--before-stage: #0b1017;
+	--before-shape: #28313f;
+	--before-chip: #19212d;
+
 	/* Layout */
 	--page-width: 1160px;
 	--page-gutter: 20px;
-	--header-height: 68px;
-	--section-space: clamp(36px, 5.5vw, 68px);
+	--header-height: 60px;
+	/* The contents rail down the left side. It only exists on wide screens. */
+	--rail-width: 0px;
+	--section-space: clamp(30px, 4.2vw, 56px);
 	--radius: 4px;
 	--ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+/*
+ * From 1200px the top bar gives way to the rail (SiteRail.svelte). The same breakpoint is
+ * written out in SiteRail, SiteHeader and base.css, because media queries cannot read tokens.
+ */
+@media (min-width: 1200px) {
+	:root {
+		--page-width: 1180px;
+		--page-gutter: 36px;
+		--rail-width: 232px;
+	}
 }

@@ -14,6 +14,8 @@ html {
 
 body {
 	margin: 0;
+	/* `clip`, not `hidden`: `hidden` would stop the top bar from sticking. */
+	overflow-x: clip;
 	/* A faint blueprint grid with one soft glow behind the hero. */
 	background-color: var(--color-bg);
 	background-image:
@@ -138,6 +140,13 @@ h3 {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* Wide screens have the rail instead of a top bar, so a section can scroll right to the top. */
+@media (min-width: 1200px) {
+	html {
+		scroll-padding-top: 20px;
+	}
 }
 
 @media (max-width: 560px) {

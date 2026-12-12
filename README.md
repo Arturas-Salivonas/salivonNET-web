@@ -46,7 +46,7 @@ src/
   hooks.client.ts          Holds the app back until the first paint
   hooks.server.ts          Marks the scripts as low priority, at build time
   routes/
-    +layout.svelte         Fonts, global styles, header and footer
+    +layout.svelte         Fonts, global styles, the rail or top bar, and the footer
     +page.svelte           The page: one line per section
     +error.svelte          The 404 page
   lib/
@@ -54,6 +54,7 @@ src/
     components/            One component per section, plus Button, Icon and Logo
       sketches/            The animated mini wireframes
     attachments/           Reusable element behaviour (in-view detection)
+    scroll-spy.svelte.ts   Which section is on screen, for the rail and the top bar
     styles/                Global CSS: tokens, base, the cut-corner shape, the sketch kit
 static/                    Files served as they are: images, icons, robots, sitemap
 ```
@@ -64,7 +65,7 @@ global.
 ## Changing things
 
 **Words, tools, sites.** Edit the files in `src/lib/content/`. Nothing else needs to change:
-the filter counts, the structured data and the page all read from there.
+the tool list, the contents rail, the structured data and the page all read from there.
 
 **Adding a tool.** Add an entry to `tools` in `content/tools.ts` and give it a sketch. A
 sketch is a small component in `components/sketches/` built from the shapes in
@@ -72,16 +73,32 @@ sketch is a small component in `components/sketches/` built from the shapes in
 
 **Colours and type.** Everything comes from the custom properties in `styles/tokens.css`.
 
-## Three ideas worth knowing
+## Ideas worth knowing
 
 **The cut corner.** Every box has its bottom-right corner cut off, with the missing piece
 floating beside it. Point at the box and the piece clicks into place. It is two classes,
 `cut` and `cut-piece`, documented in `styles/shape.css`.
 
-**Sketches.** Each tool is shown as a tiny wireframe that plays in a loop while you hover
-it (or while it is on screen, on a phone). A sketch at rest already shows the finished
-picture, so nothing looks broken when motion is off, and the loop only animates `transform`
-and `opacity`. The rules are at the top of `styles/sketch.css`.
+**Sketches.** Each tool is shown as a tiny wireframe that plays in a loop while the tool is
+open and on screen. A sketch at rest already shows the finished picture, so nothing looks
+broken when motion is off, and the loop only animates `transform` and `opacity`. The rules
+are at the top of `styles/sketch.css`. The four tiles in the hero use the same sketches,
+held still.
+
+**Before and after.** A slanted blade crosses the hero tiles: the working versions on one
+side, dark broken twins on the other. It plays once on arrival, then the visitor can drag
+it. The whole split is drawn from one number, `--share`, and its resting value is in the
+CSS, so the picture is complete before any script runs (`components/BeforeAfter.svelte`).
+
+**The tools explorer.** All fifteen tools are named in a list and one is open beside it.
+It plays through them on its own until the visitor picks one. Every card is in the page and
+they share one grid cell, so the section is as tall as the tallest card and never jumps. On
+a phone the same markup becomes group buttons and an accordion
+(`components/ToolsSection.svelte`).
+
+**Rail or top bar.** From 1200px wide the navigation is a rail on the left with a contents
+list that follows the reader. Below that it is a top bar. Both read the same scroll
+position from `scroll-spy.svelte.ts`.
 
 Animations respect `prefers-reduced-motion`.
 

@@ -7,7 +7,7 @@
 
 	const COPIED_MS = 1800;
 
-	// Once the block has been seen, its corner piece clicks in and the step line starts running.
+	// Once the block has been seen, its corner piece clicks into place.
 	let seen = $state(false);
 	let copied = $state(false);
 	let emailText = $state<HTMLElement>();
@@ -30,39 +30,40 @@
 		class:is-live={seen}
 		{@attach inView((visible) => (seen ||= visible), { threshold: 0.35 })}
 	>
-		<h2 id="contact-title">Got something slow, manual or messy?</h2>
+		<div>
+			<h2 id="contact-title">Got something slow, manual or messy?</h2>
 
-		<div class="process">
-			<span class="runner" aria-hidden="true"></span>
-			<ol class="steps">
-				{#each steps as step, index (step.title)}
-					<li>
-						<span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+			<div class="actions">
+				<Button href="mailto:{site.email}" variant="primary" surface="accent">
+					<Icon name="mail" />
+					<span bind:this={emailText}>{site.email}</span>
+				</Button>
+				<Button surface="accent" onclick={copyEmail}>
+					<Icon name="copy" />
+					<span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
+				</Button>
+				{#each site.socials as social (social.href)}
+					<Button href={social.href} surface="accent" target="_blank" rel="noopener">
+						{social.label}
+						<span class="sr-only">(opens in a new tab)</span>
+					</Button>
+				{/each}
+			</div>
+
+			<p class="availability">{availability}</p>
+		</div>
+
+		<ol class="steps">
+			{#each steps as step, index (step.title)}
+				<li>
+					<span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+					<div>
 						<h3>{step.title}</h3>
 						<p>{step.detail}</p>
-					</li>
-				{/each}
-			</ol>
-		</div>
-
-		<div class="actions">
-			<Button href="mailto:{site.email}" variant="primary" surface="accent">
-				<Icon name="mail" />
-				<span bind:this={emailText}>{site.email}</span>
-			</Button>
-			<Button surface="accent" onclick={copyEmail}>
-				<Icon name="copy" />
-				<span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
-			</Button>
-			{#each site.socials as social (social.href)}
-				<Button href={social.href} surface="accent" target="_blank" rel="noopener">
-					{social.label}
-					<span class="sr-only">(opens in a new tab)</span>
-				</Button>
+					</div>
+				</li>
 			{/each}
-		</div>
-
-		<p class="availability">{availability}</p>
+		</ol>
 	</div>
 </section>
 
@@ -71,6 +72,7 @@
 		padding-top: clamp(8px, 2vw, 24px);
 	}
 
+	/* The ask and the ways to reach me on the left, how it goes on the right. */
 	.panel {
 		--cut: 20px;
 		--cut-fill: var(--color-accent);
@@ -79,7 +81,11 @@
 		--cut-gap: 9px;
 		--cut-speed: 0.5s;
 		--cut-delay: 0.25s;
-		padding: clamp(28px, 5vw, 60px);
+		display: grid;
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(24px, 4vw, 56px);
+		padding: clamp(24px, 3.6vw, 46px);
 		border-radius: 5px;
 		color: #ffffff;
 	}
@@ -89,72 +95,40 @@
 	}
 
 	h2 {
-		max-width: 15em;
+		max-width: 13em;
 		color: #ffffff;
-		font-size: clamp(30px, 4vw, 48px);
+		font-size: clamp(28px, 3.3vw, 42px);
 	}
 
-	.process {
-		position: relative;
-		margin-top: clamp(30px, 4vw, 44px);
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 26px;
 	}
 
-	/* A line across the top of the steps, with a dot that keeps travelling along it. */
-	.steps {
-		position: relative;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 28px;
-		padding-top: 30px;
-	}
-
-	.steps::before {
-		content: '';
-		position: absolute;
-		inset: 0 0 auto;
-		height: 2px;
-		background: rgb(255 255 255 / 0.4);
-	}
-
-	.runner {
-		position: absolute;
-		inset: 1px 0 auto;
-		height: 0;
-	}
-
-	.runner::after {
-		content: '';
-		position: absolute;
-		right: -6px;
-		top: -6px;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: #ffffff;
+	.availability {
+		margin-top: 18px;
+		font-size: 15px;
+		font-weight: 500;
 	}
 
 	.steps li {
-		position: relative;
 		display: grid;
-		align-content: start;
-		gap: 6px;
+		grid-template-columns: 70px minmax(0, 1fr);
+		align-items: center;
+		column-gap: 14px;
+		padding-block: 16px;
+		border-top: 2px solid rgb(255 255 255 / 0.4);
 	}
 
-	/* A delta marks where each step starts on the line. */
-	.steps li::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: -37px;
-		width: 14px;
-		height: 12px;
-		background: #ffffff;
-		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	.steps li:last-child {
+		border-bottom: 2px solid rgb(255 255 255 / 0.4);
 	}
 
 	.number {
 		font-family: var(--font-display);
-		font-size: clamp(44px, 5.4vw, 66px);
+		font-size: 44px;
 		font-weight: 900;
 		line-height: 1;
 		letter-spacing: -0.04em;
@@ -170,92 +144,19 @@
 
 	h3 {
 		color: #ffffff;
-		font-size: 22px;
+		font-size: 19px;
 	}
 
 	.steps p {
-		font-size: 16px;
+		margin-top: 3px;
+		font-size: 15.5px;
 		font-weight: 500;
 		line-height: 1.4;
 	}
 
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 14px;
-		margin-top: clamp(30px, 4vw, 44px);
-	}
-
-	.availability {
-		margin-top: 20px;
-		font-size: 15.5px;
-		font-weight: 500;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.panel.is-live .runner {
-			animation: lap 7s linear infinite both;
-		}
-	}
-
-	@keyframes lap {
-		0% {
-			opacity: 0;
-			transform: translateX(-100%);
-		}
-
-		6% {
-			opacity: 1;
-		}
-
-		88% {
-			opacity: 1;
-			transform: none;
-		}
-
-		100% {
-			opacity: 0;
-			transform: none;
-		}
-	}
-
-	@media (max-width: 700px) {
-		/* Steps stack, each with its number on the left. The travelling line is dropped. */
-		.steps {
+	@media (max-width: 900px) {
+		.panel {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-			padding-top: 0;
-		}
-
-		.steps::before,
-		.steps li::before,
-		.runner {
-			display: none;
-		}
-
-		.steps li {
-			grid-template-columns: 76px minmax(0, 1fr);
-			column-gap: 14px;
-			padding-block: 18px;
-			border-top: 2px solid rgb(255 255 255 / 0.4);
-		}
-
-		.number {
-			grid-row: span 2;
-			font-size: 46px;
-		}
-
-		h3 {
-			align-self: end;
-			font-size: 20px;
-		}
-	}
-
-	/* Tablets: the four buttons sit in a tidy two-by-two block. */
-	@media (min-width: 561px) and (max-width: 980px) {
-		.actions {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 
@@ -264,11 +165,18 @@
 		.actions {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 12px;
 		}
 
 		.actions :global(.button:nth-child(-n + 2)) {
 			grid-column: 1 / -1;
+		}
+
+		.steps li {
+			grid-template-columns: 60px minmax(0, 1fr);
+		}
+
+		.number {
+			font-size: 38px;
 		}
 	}
 </style>

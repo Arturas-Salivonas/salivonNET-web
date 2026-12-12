@@ -45,22 +45,23 @@
 </section>
 
 <style>
+	/* Twelve thumbnails in two rows: enough to recognise a site, small enough to take in at once. */
 	.wall {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 26px 20px;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 20px 14px;
 	}
 
 	.shot {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 8px;
 		min-width: 0;
 	}
 
 	/* The cut corner needs `clip-path` here because an image fills the box. */
 	.frame {
-		--side: 16px;
+		--side: 11px;
 		position: relative;
 		display: block;
 	}
@@ -102,7 +103,7 @@
 	.name {
 		color: var(--color-ink);
 		font-family: var(--font-display);
-		font-size: 17px;
+		font-size: 14.5px;
 		font-weight: 800;
 		line-height: 1.2;
 		letter-spacing: -0.01em;
@@ -112,9 +113,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 12px 26px;
-		margin-top: clamp(28px, 4vw, 40px);
-		padding-top: 24px;
+		gap: 10px 22px;
+		margin-top: 24px;
+		padding-top: 18px;
 		border-top: 1px solid var(--color-line);
 	}
 
@@ -123,7 +124,7 @@
 		padding-left: 17px;
 		color: var(--color-ink);
 		font-family: var(--font-display);
-		font-size: 19px;
+		font-size: 16.5px;
 		font-weight: 800;
 		line-height: 1.2;
 		letter-spacing: -0.01em;
@@ -160,24 +161,28 @@
 		content: none;
 	}
 
-	@media (max-width: 980px) {
+	@media (max-width: 1000px) {
 		.wall {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 
-	@media (max-width: 700px) {
+	@media (max-width: 600px) {
 		.wall {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 22px 14px;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 16px 10px;
+		}
+
+		.frame {
+			--side: 9px;
 		}
 
 		.name {
-			font-size: 16px;
+			font-size: 13px;
 		}
 
 		.more li {
-			font-size: 17px;
+			font-size: 15.5px;
 		}
 	}
 </style>

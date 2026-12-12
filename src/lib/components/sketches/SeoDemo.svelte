@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
-
-	const audits = ['Schema', 'Crawl', 'Links', 'E-E-A-T'];
+	import { audits } from '#lib/components/sketches/seo-audits.ts';
 </script>
 
 <!-- Technical SEO: the speed score fills up, then the other audits tick off one by one. -->
@@ -72,5 +71,34 @@
 		height: 11px;
 		color: var(--status-ok);
 		stroke-width: 3.6;
+	}
+
+	/* Phones show the tiles two by two, so the four audits have to fit a much narrower stage. */
+	@media (max-width: 560px) {
+		.audits {
+			gap: 4px;
+		}
+
+		.audits li {
+			padding: 3px 5px 3px 4px;
+			font-size: 10.5px;
+		}
+	}
+
+	@media (max-width: 374px) {
+		.audits {
+			gap: 3px;
+		}
+
+		.audits li {
+			gap: 3px;
+			padding: 3px 4px 3px 3px;
+			font-size: 10px;
+		}
+
+		.audits :global(.icon) {
+			width: 9px;
+			height: 9px;
+		}
 	}
 </style>
