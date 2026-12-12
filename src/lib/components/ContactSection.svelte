@@ -5,23 +5,8 @@
 	import { availability, steps } from '#lib/content/contact.ts';
 	import { site } from '#lib/content/site.ts';
 
-	const COPIED_MS = 1800;
-
 	// Once the block has been seen, its corner piece clicks into place.
 	let seen = $state(false);
-	let copied = $state(false);
-	let emailText = $state<HTMLElement>();
-
-	async function copyEmail() {
-		try {
-			await navigator.clipboard.writeText(site.email);
-			copied = true;
-			setTimeout(() => (copied = false), COPIED_MS);
-		} catch {
-			// No clipboard access (older browser or blocked): select the address so it can be copied by hand.
-			if (emailText) window.getSelection()?.selectAllChildren(emailText);
-		}
-	}
 </script>
 
 <section class="wrap section contact" id="contact" aria-labelledby="contact-title">
@@ -34,13 +19,9 @@
 			<h2 id="contact-title">Got something slow, manual or messy?</h2>
 
 			<div class="actions">
-				<Button href="mailto:{site.email}" variant="primary" surface="accent">
+				<Button href="mailto:{site.email}" surface="accent">
 					<Icon name="mail" />
-					<span bind:this={emailText}>{site.email}</span>
-				</Button>
-				<Button surface="accent" onclick={copyEmail}>
-					<Icon name="copy" />
-					<span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
+					Email me
 				</Button>
 				{#each site.socials as social (social.href)}
 					<Button href={social.href} surface="accent" target="_blank" rel="noopener">
@@ -161,13 +142,13 @@
 	}
 
 	@media (max-width: 560px) {
-		/* Email and copy each take a full row; the two profile links share the last one. */
+		/* Email takes a full row; the two profile links share the next one. */
 		.actions {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 
-		.actions :global(.button:nth-child(-n + 2)) {
+		.actions :global(.button:first-child) {
 			grid-column: 1 / -1;
 		}
 
